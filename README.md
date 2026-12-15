@@ -2,12 +2,12 @@
 
 把 Codex 的项目进度写进本地 Obsidian。下次开新对话，直接问上次改了什么、哪些测试通过了、还有什么没做。
 
-[English](README.en.md) · [下载完整包 v1.0.0](https://github.com/zjh989/obsidian-memory/releases/download/v1.0.0/Obsidian-Memory-v1.0.0.zip)
+[English](README.en.md) · [下载完整包 v1.1.0](https://github.com/zjh989/obsidian-memory/releases/download/v1.1.0/Obsidian-Memory-v1.1.0.zip)
 
 | 你想做什么 | 下载哪个包 |
 | --- | --- |
-| 保存项目进度、跨会话查笔记、导入 ChatGPT 历史记录 | [Windows Skill](https://github.com/zjh989/obsidian-memory/releases/download/v1.0.0/Obsidian-Memory-Skill-v1.0.0.zip) |
-| 自动保存 ChatGPT 网页上已加载的问答原文 | [Edge / Chrome 扩展](https://github.com/zjh989/obsidian-memory/releases/download/v1.0.0/Obsidian-Chat-Capture-v2.3.1.zip) |
+| 保存项目进度、跨会话查笔记、导入 ChatGPT 历史记录 | [Windows Skill](https://github.com/zjh989/obsidian-memory/releases/download/v1.1.0/Obsidian-Memory-Skill-v1.1.0.zip) |
+| 自动保存 ChatGPT 网页上已加载的问答原文 | [Edge / Chrome 扩展](https://github.com/zjh989/obsidian-memory/releases/download/v1.1.0/Obsidian-Chat-Capture-v2.3.1.zip) |
 
 两个组件可以单独使用。只想保存网页聊天，直接看[扩展安装](#安装浏览器扩展)。
 

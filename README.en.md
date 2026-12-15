@@ -2,12 +2,12 @@
 
 Save Codex project notes to your local Obsidian vault. In a new chat, ask what changed, which tests passed and what remains.
 
-[中文](README.md) · [Download the full bundle v1.0.0](https://github.com/zjh989/obsidian-memory/releases/download/v1.0.0/Obsidian-Memory-v1.0.0.zip)
+[中文](README.md) · [Download the full bundle v1.1.0](https://github.com/zjh989/obsidian-memory/releases/download/v1.1.0/Obsidian-Memory-v1.1.0.zip)
 
 | Goal | Download |
 | --- | --- |
-| Save project updates, search notes across chats or import ChatGPT exports | [Windows skill](https://github.com/zjh989/obsidian-memory/releases/download/v1.0.0/Obsidian-Memory-Skill-v1.0.0.zip) |
-| Automatically save visible ChatGPT conversations as Markdown | [Edge / Chrome extension](https://github.com/zjh989/obsidian-memory/releases/download/v1.0.0/Obsidian-Chat-Capture-v2.3.1.zip) |
+| Save project updates, search notes across chats or import ChatGPT exports | [Windows skill](https://github.com/zjh989/obsidian-memory/releases/download/v1.1.0/Obsidian-Memory-Skill-v1.1.0.zip) |
+| Automatically save visible ChatGPT conversations as Markdown | [Edge / Chrome extension](https://github.com/zjh989/obsidian-memory/releases/download/v1.1.0/Obsidian-Chat-Capture-v2.3.1.zip) |
 
 You can use either component on its own. For web capture only, [skip to the extension](#install-the-browser-extension).
 
