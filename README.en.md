@@ -19,3 +19,9 @@ Verify the vault path before the probe, which creates, reads and removes a tempo
 ## Optional browser capture
 
 Load om-web as an unpacked extension in Edge or Chrome. Grant access only to a dedicated folder named ChatGPT-Web. Once enabled, it can save sensitive text and links from visible ChatGPT conversations. Pause it separately before opening private chats. Reload existing tabs after installation. A successful folder probe alone does not confirm message capture. The extension does not read the desktop app or backfill unopened chats.
+
+## License
+
+Copyright (c) 2026 zjh989
+
+The skill, browser extension, tests and accompanying documentation are available under the [MIT License](LICENSE). Commercial use, modification and redistribution are permitted. Include the copyright and permission notices in all copies or substantial portions of the software. Project trademarks, logos and promotional assets are excluded.
