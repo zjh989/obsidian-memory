@@ -20,6 +20,26 @@ class Acceptance(unittest.TestCase):
     def snap(self):
         return {p:(p.stat().st_mtime_ns,p.read_bytes()) for p in self.d.rglob('*') if p.is_file()}
     def save(self,**kw): return self.db.archive(dict(self.x,**kw))
+    def test_brief(self):
+        for i in range(4):
+            self.save(sample='样品'+str(i),title='测试'+str(i),summary='共同关键词'+'长'*500)
+        before=self.snap()
+        rows=self.cli('search','共同关键词','--brief')
+        self.assertTrue(rows['more'])
+        self.assertEqual(len(rows['hits']),3)
+        self.assertIn('总览',rows['hits'][0]['path'])
+        self.assertTrue(all(len(r['summary'])<=240 for r in rows['hits']))
+        self.assertGreater(len(self.cli('search','共同关键词')),3)
+        self.assertEqual(self.cli('search','未命中xyz','--brief')['hits'],[])
+        self.assertEqual(before,self.snap())
+    def test_verified_archive(self):
+        for n in (3,0):
+            result=self.cli('archive',str(ROOT/'task.json'),'--mode','important','--verify')
+            self.assertEqual(result['writes'],n)
+            self.assertEqual(result['verified'],3)
+        db=Store(self.c)
+        with patch.object(Path,'read_text',return_value='corrupted'):
+            self.assertRaisesRegex(ValueError,'回读异常',db.archive,self.x,verify=True)
     def test01(self):
         f=self.d/'reg'
         f.write_text(js(dict(vaults={'a':dict(path=str(self.v))})),'utf8')

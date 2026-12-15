@@ -4,6 +4,11 @@
 
 ## 读取 → 当前归档 → 新会话检索
 
+同一对话中每个项目首次需要历史信息时用 $obsidian-memory 检索一次，后续复用。用户要求回顾、需要最新记录或上下文不足时再补查。普通聊天和无需历史的新任务跳过检索。这是助手的调用约定，命令行每次显式查询仍会读盘。
+
+- 用 `python -B memory.py search GST --brief` 查看最多三条摘要。若有截断、历史命中或需要确认实验条件，按需查原文。
+- 用 `python -B memory.py archive 任务.json --mode important --verify` 一次核对任务笔记、项目总览和当日日志。确认任务标识及 `verified=3`，即使写入数为零也应核验。
+
 - $obsidian-memory 帮助 / 读取 GST 8 nm 对应 python -B memory.py help / python -B memory.py search GST "8 nm"。仅查询可省略归档步骤。手工笔记也可搜索。索引为可重建映射，检索直接读盘。check 查重复 id、受管区冲突和双链，index 重建，daily 日报，todo 查待办。
 - 当前归档、项目归档、更新、修正、关联均用 python -B memory.py archive 任务.json。复制 task.json 到状态目录再填写，勿把模拟样例直接写入真实库。项目开始先 python -B memory.py base demo 模拟任务。没有项目时删除 root 和 files。项目相对路径须在配置根目录下。无基线不归因。记录 goal、version、details（问题、输入、依据、输出、依赖、运行与测试命令、结果及限制），模拟、软件、硬件分列。文稿列版本、引用和改动，动画列工程、脚本、渲染参数与视频。云端成果仅注明引用和有效范围。
 - 任务摘要默认 task_summary，逐条可见时 coverage 设 visible_excerpt，messages 为按序的 role 和 text 对象数组。未知链接不填。保持 project/topic/sample/batch/substrate/thickness/model/direction 一致；非实验任务用独立 topic，跨批次用 links 字符串数组指定已有相对 md 路径。修正同时填 old、basis、summary，按最新有依据的记录判断，旧版只供追溯。别名 aliases 和标签 tags 为数组。只提交新增待办，人工勾选导致冲突时核对 suggestions 后人工处理，勿重置勾选。

@@ -189,7 +189,7 @@ class Store:
             q=safe(p,f)
             lines.append(('[文件](<'+q.as_uri()+'>)' if q.is_file() else '缺失')+' '+str(q))
         return clean('\n'.join(lines))
-    def archive(self,x):
+    def archive(self,x,verify=False):
         x=json.loads(clean_json(x))
         for k in ('project','task','topic','title','date','summary','source'): require(isinstance(x.get(k),str) and x[k].strip())
         date=dt.date.fromisoformat(x['date']).isoformat()
@@ -221,7 +221,16 @@ class Store:
         overview='## '+date+' · '+x['task']+'\n'+self.link(p)+' '+js(scope)+'\n目标 '+x.get('goal',x['topic'])+'\n'+x['summary']+'\n依据 '+x.get('basis',x['source'])+'\n版本 '+x.get('version','见记录')+'\n下一步 '+js(x.get('todo',[]))
         o,on=self.put(oi,'01-YIG自旋电子学' if proj=='YIG自旋电子学' else '91-项目档案','00-项目总览' if proj=='YIG自旋电子学' else proj+'总览','overview',overview,event,dict(project=proj,coverage=cov))
         l,ln=self.put('om-'+digest(['log',date])[:24],'90-工作日志',date,'log',self.link(o)+' '+self.link(p)+' '+x['task'],event,dict(coverage=cov))
-        return dict(note=self.rel(p),id=i,writes=sum([new,on,ln]))
+        result=dict(note=self.rel(p),id=i,writes=sum([new,on,ln]))
+        if verify:
+            for path in (p,o,l):
+                text=path.read_text(encoding='utf8')
+                block=text.partition(START)[2].partition(END)[0]
+                require(text==self.notes[path] and digest(block)==field(text,'om_hash')
+                        and block.count('<!-- event '+event+' -->')==1,
+                        '归档回读异常：'+self.rel(path))
+            result.update(verified=3,task=x['task'],overview=self.rel(o),log=self.rel(l))
+        return result
 def clean_json(x):
     if isinstance(x,str): return js(clean(x))
     if isinstance(x,list): return js([json.loads(clean_json(v)) for v in x])
@@ -229,7 +238,7 @@ def clean_json(x):
     return js(x)
 
 
-def query(db,op,terms):
+def query(db,op,terms,*,unlimited=False):
     result=[]
     for p,t in db.notes.items():
         kind=field(t,'type')
@@ -259,7 +268,36 @@ def query(db,op,terms):
             pos=max(0,section.lower().find(terms[0].lower())-120) if terms else 0
             result.append(dict(rank=priority,history=bool(num),path=db.rel(p),updated=field(t,'updated'),evidence=clean(re.sub(r'^[a-f0-9]{64} -->\n','',section[pos:pos+1600])),latest=clean(parts[1][:800]) if num and kind in ('task','experiment') else '',files=clean(re.findall(r'file://[^>]+',section).__str__()),todo=re.findall(r'^- \[ \] .+',clean(t),re.M) if kind!='raw' else []))
             break
+    if unlimited: return result
     return sorted(result,key=lambda r:r['rank'])[:20] if result and isinstance(result[0],dict) else result
+def brief_search(db,terms):
+    rows=query(db,'search',terms,unlimited=True)
+    # Keep project context first, then matching notes. Logs repeat task links.
+    def order(row):
+        kind=field(db.notes[db.v/row['path']],'type')
+        return (kind=='log',row['rank'],row['history'])
+    rows.sort(key=lambda row:(row['updated'] or '',(db.v/row['path']).stat().st_mtime_ns),reverse=True)
+    rows.sort(key=order)
+    hits=[]
+    for row in rows[:3]:
+        text=row['evidence']
+        if '### 当前判断\n' in text:
+            text=text.split('### 当前判断\n',1)[1]
+        elif '\n目标 ' in text:
+            text=text.split('\n目标 ',1)[1]
+        text=re.sub(r'<!--.*?-->','',text,flags=re.S)
+        text=' '.join(text.split())
+        item=dict(path=row['path'],updated=row['updated'],summary=text[:240])
+        if row['history']:
+            item['history']=True
+            item['latest']=row['latest'].partition('### 当前判断\n')[-1][:140]
+        if row['todo']:
+            item['todo']=[v[:100] for v in row['todo'][:2]]
+            item['todo_count']=len(row['todo'])
+        if len(text)>240: item['truncated']=True
+        hits.append(item)
+    return dict(vault=str(db.v),hits=hits,more=len(rows)>3)
+
 def main():
     import history
     ap=argparse.ArgumentParser()
@@ -268,10 +306,15 @@ def main():
     ap.add_argument('files',nargs='*')
     for k in ('cid','title','keyword','since','until'): ap.add_argument('--'+k)
     ap.add_argument('--all',action='store_true')
+    ap.add_argument('--brief',action='store_true')
+    ap.add_argument('--verify',action='store_true')
     ap.add_argument('--limit',type=int,default=0)
     ap.add_argument('--mode',default='explicit',choices=['important','explicit','ordinary','pause','readonly'])
     a=ap.parse_args(); op=a.op
+    require(not a.brief or op=='search','--brief 仅用于 search')
+    require(not a.verify or op=='archive','--verify 仅用于 archive')
     db=Store(read(a.c))
+    if a.brief: return brief_search(db,a.files)
     if op=='help':
         last=safe(db.s,'last.json')
         return ['读取 search · 归档 archive · 基线 base · 预览 preview · 导入 import · 继续 resume · 提炼 queue · 日报 daily · 待办 todo · 检查 check · 索引 index',str(db.v),read(last) if last.exists() else '暂无写入',ap.format_help()]
@@ -293,7 +336,7 @@ def main():
     try:
         with db.lock():
             if op=='archive':
-                result=db.archive(x)
+                result=db.archive(x,verify=a.verify)
                 return result
             if op=='base': return db.baseline(*a.files)
             if op=='index':
