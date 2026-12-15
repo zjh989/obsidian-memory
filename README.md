@@ -1,73 +1,58 @@
 # Obsidian Memory
 
-让下一次对话从上次的工作继续。把项目版本、改动、测试证据和待办写进自己的 Obsidian 仓库，再从 Markdown 中查回原始依据。
+把 Codex 的项目进度写进本地 Obsidian。下次开新对话，直接问上次改了什么、哪些测试通过了、还有什么没做。
 
-**Windows · Python 3.11+ · 标准库 · 可选 Edge / Chrome 扩展**
+[English](README.en.md) · [下载完整包 v1.0.0](https://github.com/zjh989/obsidian-memory/releases/download/v1.0.0/Obsidian-Memory-v1.0.0.zip)
 
-[English](README.en.md) · [操作手册](skills/obsidian-memory/GUIDE.md) · [开发日志](docs/DEVELOPMENT.md) · [隐私说明](SECURITY.md) · [更新记录](CHANGELOG.md)
+| 你想做什么 | 下载哪个包 |
+| --- | --- |
+| 保存项目进度、跨会话查笔记、导入 ChatGPT 历史记录 | [Windows Skill](https://github.com/zjh989/obsidian-memory/releases/download/v1.0.0/Obsidian-Memory-Skill-v1.0.0.zip) |
+| 自动保存 ChatGPT 网页上已加载的问答原文 | [Edge / Chrome 扩展](https://github.com/zjh989/obsidian-memory/releases/download/v1.0.0/Obsidian-Chat-Capture-v2.3.1.zip) |
 
-## 一个使用场景
+两个组件可以单独使用。只想保存网页聊天，直接看[扩展安装](#安装浏览器扩展)。
 
-> 这是一个模拟项目。请记录单位换算工具 v1 的进展，三组单元测试通过，界面还没有测试。
+## 在 Codex 里怎么用
 
-在新会话中输入以下请求。
+结束工作时输入：
 
-> $obsidian-memory 只查不写。上次单位换算工具测到了哪一步？列出版本、测试范围、未完成事项和笔记位置。
+> $obsidian-memory 记录今天单位换算工具的改动、测试结果和待办。
 
-期望能找到 v1、三组单元测试和界面待测，并且能打开对应笔记核对。项目记录由助手根据当次可见证据整理，自动触发取决于宿主和权限。
+下次打开新对话时输入：
 
-| 需要保存什么 | 使用哪个组件 | 写到哪里 |
-| --- | --- | --- |
-| 工作摘要、项目文件变化、修正依据与待办 | [本地 Skill](skills/obsidian-memory/SKILL.md) | 收件箱、项目档案、工作日志等 |
-| 指定历史会话 | 同一 Skill 的 preview → import → queue | 按导出内容写入，再分批提炼 |
-| 浏览器已加载的问答原文 | [可选扩展](om-web/README.md) | 单独授权的 ChatGPT-Web 目录 |
+> $obsidian-memory 只查不写。单位换算工具上次做到哪了？给我对应的笔记路径。
 
-三种来源之间没有统一去重。只需要记录工作成果时，可以只装 Skill。
+## 安装 Skill
 
-## 快速开始
+需要 Windows、Python 3.11+ 和支持本地 Skill 的 Codex。先在 Obsidian 中打开一次目标笔记库。
 
-先下载并解压整个仓库，或克隆到本机。在 Obsidian 中新建一个空白测试库，打开一次，使其包含 .obsidian。准备一个独立的状态目录，避免放在笔记库或本源码目录内。Git 仅用于记录项目版本信息和相关测试。
+1. 解压后找到包含 `SKILL.md` 的文件夹，在这里打开 PowerShell。
+2. 首次安装时，将 `example.json` 复制为 `local.json`。把下面的路径换成自己的。用正斜杠可以免去转义。
 
-在仓库根目录打开 PowerShell。首次配置时执行以下命令，已有 local.json 请直接编辑。
-
-~~~powershell
-Set-Location .\skills\obsidian-memory
-if (!(Test-Path .\local.json)) { Copy-Item .\example.json .\local.json }
-notepad .\local.json
+~~~json
+{
+  "vault": "D:/Notes",
+  "state": "D:/MemoryState",
+  "projects": {}
+}
 ~~~
 
-将 vault 改为测试库绝对路径，state 改为状态目录，projects.demo 改为允许检查的项目目录。无需项目基线时可将 projects 设为 {}。JSON 中的 Windows 反斜杠须写成双反斜杠。保存后核对 help 显示的路径，再用 probe 创建、回读并删除随机测试文件。
+`vault` 是笔记库，`state` 用来存索引和备份，必须放在笔记库外。要跟踪项目文件变化，按 [操作手册](skills/obsidian-memory/GUIDE.md) 配置 `projects`。
 
-~~~powershell
-python -B memory.py -c local.json help
-python -B memory.py -c local.json probe
-python -B install.py local.json
-~~~
+3. 运行 `python -B memory.py -c local.json help`，确认显示的是目标笔记库。
+4. 运行 `python -B install.py local.json`，重启 Codex，输入 `$obsidian-memory 帮助`。
 
-安装到用户主目录下的 .agents/skills/obsidian-memory。默认不改全局规则。安装器保留已有配置，遇到不同版本的受管代码会停止。更换仓库时也要核对安装目录内的 local.json。重新打开支持本地 Skill 的宿主，输入 `$obsidian-memory 帮助`。未自动识别时，可明确要求助手读取安装目录中的 SKILL.md。
+## 安装浏览器扩展
 
-## 验证与卸载
+1. 解压扩展，在 Edge 或 Chrome 的扩展管理页开启开发者模式，点击“加载已解压的扩展程序”，选择包含 `manifest.json` 的 `om-web` 文件夹。
+2. 在笔记库中新建 `00-Inbox/ChatGPT-Web`，点击扩展图标，选择并授权这个文件夹。
+3. 刷新 ChatGPT 网页，完成一轮问答，保持页面可见约 10 秒，检查文件夹里是否出现 `chat-*.md`。
 
-在源码根目录运行，测试使用临时目录。扩展测试使用 Node.js 24 和模拟浏览器接口。
+**扩展会保存聊天原文和链接。** 打开敏感对话前，请在扩展里暂停采集。Skill 的“只查不写”不会暂停扩展。扩展无法直接读取桌面客户端的普通聊天。
 
-~~~powershell
-python -B skills/obsidian-memory/tests.py -v
-Push-Location om-web
-node test.cjs
-node integration.cjs
-Pop-Location
-~~~
+## 卸载与排障
 
-卸载时进入源码的 skills/obsidian-memory，运行 `python -B install.py local.json --remove`。笔记、配置和备份保留。浏览器扩展需在扩展管理页单独移除。
+在原安装包的 Skill 目录运行 `python -B install.py local.json --remove`。笔记、配置和备份会保留。扩展在浏览器中单独移除。
 
-## 使用边界
+[操作手册](skills/obsidian-memory/GUIDE.md) · [扩展排障](om-web/README.md) · [隐私说明](SECURITY.md) · [开发日志](docs/DEVELOPMENT.md) · [更新记录](CHANGELOG.md)
 
-- 浏览器扩展会保存可见聊天原文和链接，敏感聊天前请单独暂停扩展。桌面客户端普通聊天没有直接采集功能。
-- task.json 是合成的科研测试样例，测试依赖其中的字段。请复制到状态目录后修改。通用项目可省略实验字段，代码对示例 YIG 项目保留专用目录规则。
-- 提交问题时请提供版本、复现步骤、期望与实际结果，仅附合成数据。请勿上传笔记库、配置或对话导出。
-
-## 许可证
-
-Copyright (c) 2026 zjh989
-
-本项目的 Skill、浏览器扩展、测试及配套文档采用 [MIT 许可证](LICENSE)。允许商业使用、修改和再分发。分发软件副本或实质性部分时，请保留版权声明和许可声明。项目商标、品牌标识及宣传素材不在授权范围内。
+© 2026 zjh989 · [MIT 许可证](LICENSE) · 商标、品牌标识和宣传素材除外。
