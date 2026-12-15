@@ -1,0 +1,13 @@
+local.json
+owned.json
+.env*
+*.zip
+*.bak
+*.log
+__pycache__/
+.agents/
+.obsidian/
+om-state/
+ChatGPT-Web/
+chat-*.md
+conversations*.json

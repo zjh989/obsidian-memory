@@ -1,0 +1,1 @@
+{"project":"YIG自旋电子学","topic":"GST分析","task":"模拟任务","title":"模拟 GST","date":"2026-12-15","batch":"模拟A","sample":"模拟8","substrate":"模拟111","thickness":"8 nm","direction":"0°","model":"模拟GST","source":"模拟说明","summary":"磁场列含义待核对","todo":["核对单位"],"root":"demo","files":["模拟 8.txt","分析.py"]}

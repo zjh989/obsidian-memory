@@ -1,0 +1,13 @@
+<!doctype html><meta charset=utf-8><title>Obsidian Chat Capture</title>
+<style>body{max-width:650px;margin:10vh auto;font:17px/1.8 system-ui;color:#24354c}button{padding:10px;margin:5px}</style>
+<h1>普通对话自动归档 2.3.1</h1>
+<p>请选择仓库内专用的 00-Inbox/ChatGPT-Web 文件夹。启用后将保存此浏览器中打开的普通对话可见文字，包括敏感内容。仅在本机处理。暂停后已保存的笔记仍会保留。</p>
+<button id="pick">选择文件夹并开启</button><button id="pause">暂停全部</button><p id="status"></p>
+<p id="phase"></p><p id="save"></p>
+<button id="probe">测试后台写入并回读</button><p id="result"></p>
+<p>测试会在所选目录创建 OM-Web-test 开头的 Markdown 文件。实际对话文件以 chat- 开头。</p>
+<script src="db.js"></script><script src="settings.js"></script>
+
+
+
+
